@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gilari.day — Countdown to 16th December</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Editorial & Handwriting Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: {
+              50: '#FDFBF7',
+              100: '#FBF7F0',
+              200: '#F4ECE1',
+              300: '#EADBC8',
+            },
+            terracotta: {
+              DEFAULT: '#C85A32',
+              light: '#DF8B70',
+              dark: '#A64622',
+            },
+            burgundy: {
+              DEFAULT: '#4A1C24',
+              deep: '#361218',
+              soft: '#6D2D38',
+            },
+            gold: {
+              DEFAULT: '#D4A359',
+              light: '#E8C587',
+              dark: '#B08036',
+            }
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', '"Cormorant Garamond"', 'Georgia', 'serif'],
+            cormorant: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Warm cream background mixed with a soft blush-pink tint */
+    body {
+      background-color: #FBF4F3;
+      color: #4A1C24;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 14% 16%, rgba(244, 184, 198, 0.34) 0%, transparent 46%),
+        radial-gradient(circle at 86% 24%, rgba(212, 163, 89, 0.14) 0%, transparent 44%),
+        radial-gradient(circle at 82% 78%, rgba(242, 174, 192, 0.32) 0%, transparent 50%),
+        radial-gradient(circle at 22% 84%, rgba(247, 198, 208, 0.28) 0%, transparent 46%),
+        linear-gradient(180deg, #FDF5F6 0%, #FBF3F2 50%, #F9EFF1 100%);
+    }
+
+    /* Floating sparkle animation */
+    @keyframes floatSparkle {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg) scale(1);
+        opacity: 0.55;
+      }
+      50% {
+        transform: translateY(-14px) rotate(12deg) scale(1.15);
+        opacity: 1;
+      }
+    }
+
+    .sparkle-float {
+      animation: floatSparkle 5s ease-in-out infinite;
+    }
+    .sparkle-float-delayed {
+      animation: floatSparkle 6.5s ease-in-out 2s infinite;
+    }
+    .sparkle-float-slow {
+      animation: floatSparkle 8s ease-in-out 1s infinite;
+    }
+
+    /* Gentle crown hover bob */
+    @keyframes crownBob {
+      0%, 100% {
+        transform: translateX(-50%) translateY(0px) rotate(-4deg);
+      }
+      50% {
+        transform: translateX(-50%) translateY(-5px) rotate(-1deg);
+      }
+    }
+    .crown-float {
+      animation: crownBob 4.5s ease-in-out infinite;
+    }
+
+    /* Smooth flip/tick pulse for digits */
+    @keyframes digitPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .digit-tick {
+      animation: digitPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Floating toast / heart animation */
+    @keyframes riseAndFade {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.92);
+      }
+      15% {
+        opacity: 1;
+        transform: translateY(0px) scale(1);
+      }
+      85% {
+        opacity: 1;
+        transform: translateY(-14px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-28px) scale(0.96);
+      }
+    }
+    .toast-rise {
+      animation: riseAndFade 3.4s ease-out forwards;
+    }
+
+    /* Arch image subtle vignette & warm gold halo */
+    .arch-frame {
+      border-radius: 9999px 9999px 28px 28px;
+      box-shadow:
+        0 24px 48px -14px rgba(74, 28, 36, 0.22),
+        0 12px 28px -10px rgba(200, 90, 50, 0.18),
+        0 0 0 1px rgba(212, 163, 89, 0.55);
+    }
+
+    /* Envelope card hover & seal */
+    .envelope-card {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+    .envelope-card:hover:not(.is-locked) {
+      transform: translateY(-5px);
+      box-shadow: 0 18px 34px -12px rgba(74, 28, 36, 0.2);
+    }
+
+    /* Confetti canvas overlay */
+    #celebration-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-terracotta/20 selection:text-burgundy">
+
+  <!-- Confetti & Sparkle Celebration Canvas -->
+  <canvas id="celebration-canvas" aria-hidden="true"></canvas>
+
+  <!-- Ambient Floating Botanical & Gold Sparkle Accents -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+    <!-- Top Left Gold Star -->
+    <svg class="sparkle-float absolute top-14 left-[7%] w-6 h-6 text-gold opacity-80" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+    </svg>
+    <!-- Top Right Small Gold Star -->
+    <svg class="sparkle-float-delayed absolute top-28 right-[9%] w-5 h-5 text-gold opacity-75" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+    </svg>
+    <!-- Mid Left Botanical Leaf Line Art -->
+    <svg class="sparkle-float-slow absolute top-[45%] left-[3%] w-16 h-24 text-terracotta/35 hidden sm:block" viewBox="0 0 64 96" fill="none" stroke="currentColor" stroke-width="1.3">
+      <path d="M32 92C32 62 34 32 32 6" stroke-linecap="round"/>
+      <path d="M32 72C18 68 10 56 14 44C24 46 30 58 32 72Z" />
+      <path d="M32 54C46 50 54 38 50 26C40 28 34 40 32 54Z" />
+      <path d="M32 36C20 32 14 22 18 12C26 14 30 24 32 36Z" />
+    </svg>
+    <!-- Mid Right Gold Sparkle -->
+    <svg class="sparkle-float-delayed absolute top-[55%] right-[4%] w-5 h-5 text-terracotta/55 hidden md:block" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+    </svg>
+    <!-- Bottom Right Gold Sparkle -->
+    <svg class="sparkle-float absolute bottom-24 right-[8%] w-7 h-7 text-gold opacity-75" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+    </svg>
+  </div>
+
+  <!-- Top Editorial Header -->
+  <header class="relative z-10 w-full border-b border-gold/30 bg-cream-50/75 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+      <a href="#" class="flex items-center gap-2.5 group">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-burgundy text-cream-100 font-serif italic text-lg shadow-sm group-hover:scale-105 transition-transform border border-gold/50">
+          G
+        </span>
+        <div>
+          <span class="font-serif text-lg sm:text-xl font-semibold tracking-tight text-burgundy">
+            Gilari<span class="text-terracotta italic">.day</span>
+          </span>
+        </div>
+      </a>
+
+      <!-- Editorial Volume Badge -->
+      <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cream-100/90 border border-gold/45 text-[11px] sm:text-xs tracking-[0.18em] uppercase text-burgundy font-medium shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-terracotta animate-pulse"></span>
+        <span id="target-date-badge">VOL. 01 — COUNTDOWN TO 16TH DECEMBER</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-14 space-y-14 sm:space-y-20">
+
+    <!-- Hero Section: Editorial Portrait + Overlapping Typography + Live Clock -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+
+      <!-- Left Column: Larger Arch Childhood Portrait with Golden Crown & Mystery ? Overlay -->
+      <div class="lg:col-span-5 flex flex-col items-center relative pt-8">
+        <!-- Decorative Double Halo Ring Behind Larger Arch (Gold & Terracotta) -->
+        <div aria-hidden="true" class="absolute top-4 w-[17.5rem] sm:w-[19.5rem] h-[22.5rem] sm:h-[25rem] rounded-t-full rounded-b-[38px] border-2 border-gold/45 -rotate-3 pointer-events-none"></div>
+        <div aria-hidden="true" class="absolute top-5 w-[17.5rem] sm:w-[19.5rem] h-[22.5rem] sm:h-[25rem] rounded-t-full rounded-b-[38px] border border-terracotta/30 rotate-2 pointer-events-none"></div>
+
+        <!-- Enlarged Portrait Container -->
+        <div class="relative w-[16.5rem] sm:w-[18.5rem] h-[21.5rem] sm:h-[24rem]">
+          <!-- Golden Princess Crown Overlay Perched on Top -->
+          <div class="crown-float absolute -top-10 left-1/2 z-20 w-24 sm:w-28 drop-shadow-md pointer-events-none" aria-hidden="true">
+            <svg viewBox="0 0 120 75" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="crownGold" x1="10" y1="10" x2="110" y2="65" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#F5DFAC"/>
+                  <stop offset="45%" stop-color="#D4A359"/>
+                  <stop offset="100%" stop-color="#9E6E27"/>
+                </linearGradient>
+              </defs>
+              <!-- Crown Body -->
+              <path d="M16 58L10 24L38 40L60 12L82 40L110 24L104 58H16Z" fill="url(#crownGold)" stroke="#7D5318" stroke-width="2" stroke-linejoin="round"/>
+              <!-- Base Band -->
+              <rect x="16" y="56" width="88" height="9" rx="4.5" fill="#B08036" stroke="#7D5318" stroke-width="1.8"/>
+              <!-- Jewels & Pearls (Warm Cream & Terracotta) -->
+              <circle cx="10" cy="21" r="4.5" fill="#FDFBF7" stroke="#9E6E27" stroke-width="1.5"/>
+              <circle cx="60" cy="9" r="5.5" fill="#C85A32" stroke="#7D5318" stroke-width="1.5"/>
+              <circle cx="110" cy="21" r="4.5" fill="#FDFBF7" stroke="#9E6E27" stroke-width="1.5"/>
+              <circle cx="38" cy="48" r="3" fill="#4A1C24"/>
+              <circle cx="60" cy="46" r="3.5" fill="#C85A32"/>
+              <circle cx="82" cy="48" r="3" fill="#4A1C24"/>
+            </svg>
+          </div>
+
+          <!-- Arch Photo Frame with Lightly Blurred Childhood Portrait & Centered ? Medallion -->
+          <div class="arch-frame w-full h-full overflow-hidden bg-cream-200 border-4 border-cream-50 relative">
+            <!-- Childhood Portrait Image with Light Blur (4px) + Multi-File & Inline SVG Fallback -->
+            <img
+              id="gilari-arch-portrait"
+              src="IMG-20251222-WA0003.jpg"
+              alt="A cute and Haramkhor girl — Gilari"
+              style="filter: blur(4px);"
+              class="w-full h-full object-cover object-[45%_46%] scale-[1.58] select-none pointer-events-none transition-transform duration-700"
+              onerror="if(!this.dataset.f1){this.dataset.f1='1';this.src='IMG-20251222-WA0003_4.jpg';}else if(!this.dataset.f2){this.dataset.f2='1';this.src='IMG-20251222-WA0003_3.jpg';}else if(!this.dataset.f3){this.dataset.f3='1';this.src='IMG-20251222-WA0003_2.jpg';}else{this.style.display='none';document.getElementById('gilari-portrait-fallback').classList.remove('hidden');}"
+            />
+
+            <!-- Instant Self-Contained Fallback Portrait (Shown if local JPG isn't in the same folder yet) -->
+            <div
+              id="gilari-portrait-fallback"
+              style="filter: blur(4px);"
+              class="hidden w-full h-full select-none pointer-events-none"
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 300 390" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="bgRoom" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#537B74"/>
+                    <stop offset="55%" stop-color="#8AA8A1"/>
+                    <stop offset="100%" stop-color="#3C5450"/>
+                  </linearGradient>
+                  <linearGradient id="hoodRed" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#A13D45"/>
+                    <stop offset="100%" stop-color="#6E232A"/>
+                  </linearGradient>
+                  <linearGradient id="sweaterPink" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#D47482"/>
+                    <stop offset="100%" stop-color="#B04D5B"/>
+                  </linearGradient>
+                  <radialGradient id="softFace" cx="50%" cy="45%" r="55%">
+                    <stop offset="0%" stop-color="#F7DFD4"/>
+                    <stop offset="75%" stop-color="#E6C2B2"/>
+                    <stop offset="100%" stop-color="#CCA290"/>
+                  </radialGradient>
+                </defs>
+                <!-- Vintage Indoor Backdrop -->
+                <rect width="300" height="390" fill="url(#bgRoom)"/>
+                <rect x="0" y="0" width="95" height="390" fill="#466962" opacity="0.55"/>
+                <rect x="210" y="95" width="90" height="22" rx="4" fill="#DCE8E5" opacity="0.65"/>
+                <!-- Pink Winter Sweater & Arms -->
+                <path d="M24 390 C36 285, 72 246, 150 246 C228 246, 264 285, 276 390 Z" fill="url(#sweaterPink)"/>
+                <!-- Yellow Applique Patch on Sweater -->
+                <path d="M124 328 C124 306, 178 306, 178 332 L178 372 C164 378, 146 376, 146 360 L146 342 L136 342 L136 366 C126 362, 124 348, 124 328 Z" fill="#E8CF84" opacity="0.88"/>
+                <!-- Red Knitted Winter Hood -->
+                <ellipse cx="144" cy="176" rx="74" ry="86" fill="url(#hoodRed)"/>
+                <!-- Hanging Hood Ties -->
+                <path d="M114 242 C110 282, 114 320, 120 352" stroke="#7A2931" stroke-width="11" stroke-linecap="round"/>
+                <path d="M172 242 C178 282, 176 320, 172 350" stroke="#7A2931" stroke-width="11" stroke-linecap="round"/>
+                <!-- Chubby Toddler Face -->
+                <ellipse cx="142" cy="184" rx="54" ry="62" fill="url(#softFace)"/>
+                <!-- Wispy Dark Baby Bangs -->
+                <path d="M94 162 C98 124, 184 124, 188 162 C176 144, 166 156, 158 144 C148 158, 138 142, 128 156 C116 142, 104 156, 94 162 Z" fill="#2A1D1B"/>
+                <!-- Expressive Dark Eyes -->
+                <ellipse cx="120" cy="178" rx="10" ry="7.5" fill="#FDFBF7"/>
+                <circle cx="121" cy="178" r="5.5" fill="#241918"/>
+                <circle cx="122.5" cy="176.5" r="1.6" fill="#FFFFFF"/>
+                <ellipse cx="162" cy="178" rx="10" ry="7.5" fill="#FDFBF7"/>
+                <circle cx="161" cy="178" r="5.5" fill="#241918"/>
+                <circle cx="162.5" cy="176.5" r="1.6" fill="#FFFFFF"/>
+                <!-- Soft Nose & Tiny Lips -->
+                <path d="M138 196 Q142 201 146 196" stroke="#B98A78" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                <ellipse cx="142" cy="214" rx="9" ry="4.5" fill="#C97A78"/>
+              </svg>
+            </div>
+
+            <!-- Subtle Warm Vignette Tint -->
+            <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-b from-burgundy/10 via-transparent to-burgundy/25 pointer-events-none"></div>
+
+            <!-- Clean Centered Mystery Question Mark (?) Medallion -->
+            <div class="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-cream-50/90 backdrop-blur-xs border-2 border-gold shadow-lg flex items-center justify-center ring-4 ring-burgundy/15">
+                <span class="font-serif italic font-bold text-3xl sm:text-4xl text-burgundy leading-none select-none">?</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Small Caption Pill Under Frame -->
+          <div class="absolute -bottom-3.5 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap bg-burgundy text-cream-100 px-4 py-1 rounded-full text-xs font-serif italic tracking-wide shadow-md border border-gold/45">
+            A cute and Haramkhor girl • Gilari
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Editorial Headline & Live Countdown Clock -->
+      <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+        <div class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-terracotta font-semibold">
+          <span>✦</span>
+          <span id="editorial-kicker">Chapter 2026 • The Anticipation</span>
+          <span>✦</span>
+        </div>
+
+        <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.35rem] leading-[1.12] text-burgundy font-normal">
+          Counting down to
+          <span class="block italic text-terracotta font-semibold mt-1 pb-1">
+            Shubhangi’s Day
+          </span>
+          <span class="block text-2xl sm:text-3xl font-cormorant text-burgundy/85 mt-1">
+            — 16th December —
+          </span>
+        </h1>
+
+        <p id="hero-subtext" class="text-sm sm:text-base text-burgundy/80 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+          Every tick brings us closer to celebrating the brightest soul, the bestest buddy, and everyone’s favorite <span class="font-serif italic font-semibold text-terracotta">Motiiiii</span>. Until the clock strikes midnight, open a note or send a little sparkle below.
+        </p>
+
+        <!-- Live Countdown Clock Grid (Days, Hours, Minutes, Seconds) -->
+        <div id="countdown-grid" class="grid grid-cols-4 gap-2.5 sm:gap-4 pt-2 max-w-xl mx-auto lg:mx-0">
+          <!-- Days -->
+          <div class="bg-cream-50/95 border border-gold/45 rounded-2xl p-3 sm:p-5 text-center shadow-sm relative overflow-hidden group">
+            <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold/60 via-terracotta to-gold/60"></div>
+            <div id="cd-days" class="font-serif text-3xl sm:text-5xl font-semibold text-burgundy tabular-nums tracking-tight">00</div>
+            <div class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-terracotta font-medium mt-1.5">Days</div>
+          </div>
+
+          <!-- Hours -->
+          <div class="bg-cream-50/95 border border-gold/45 rounded-2xl p-3 sm:p-5 text-center shadow-sm relative overflow-hidden">
+            <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold via-terracotta to-gold"></div>
+            <div id="cd-hours" class="font-serif text-3xl sm:text-5xl font-semibold text-burgundy tabular-nums tracking-tight">00</div>
+            <div class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-terracotta font-medium mt-1.5">Hours</div>
+          </div>
+
+          <!-- Minutes -->
+          <div class="bg-cream-50/95 border border-gold/45 rounded-2xl p-3 sm:p-5 text-center shadow-sm relative overflow-hidden">
+            <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold/60 via-terracotta to-gold/60"></div>
+            <div id="cd-minutes" class="font-serif text-3xl sm:text-5xl font-semibold text-burgundy tabular-nums tracking-tight">00</div>
+            <div class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-terracotta font-medium mt-1.5">Minutes</div>
+          </div>
+
+          <!-- Seconds -->
+          <div class="bg-burgundy text-cream-100 border border-gold/55 rounded-2xl p-3 sm:p-5 text-center shadow-md relative overflow-hidden">
+            <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-light via-terracotta-light to-gold-light"></div>
+            <div id="cd-seconds" class="font-serif text-3xl sm:text-5xl font-semibold text-gold-light tabular-nums tracking-tight">00</div>
+            <div class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-cream-200 font-medium mt-1.5">Seconds</div>
+          </div>
+        </div>
+
+        <!-- Birthday Celebration Banner (Hidden until Dec 16 arrives) -->
+        <div id="celebration-banner" class="hidden bg-gradient-to-br from-burgundy via-burgundy-soft to-burgundy-deep text-cream-50 rounded-3xl p-6 sm:p-8 border border-gold/55 shadow-xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cream-100/15 border border-gold/45 text-gold-light text-xs uppercase tracking-widest">
+            <span>👑</span> It’s Official — Happy Birthday Gilari!
+          </div>
+          <h2 class="font-serif text-3xl sm:text-4xl italic text-cream-50">
+            The Wait is Over, Shubhangi!
+          </h2>
+          <p class="text-sm sm:text-base text-cream-200 leading-relaxed">
+            16th December has arrived! May your year be overflowing with laughter, endless cake, and memories we’ll cherish forever.
+          </p>
+          <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+            <button
+              id="unlock-surprise-btn"
+              type="button"
+              class="px-6 py-3 rounded-full bg-gradient-to-r from-gold-light via-gold to-gold-light text-burgundy-deep font-semibold text-sm hover:brightness-105 transition-all shadow-md hover:scale-[1.02] active:scale-95 cursor-pointer"
+            >
+              ✨ Unlock Your Birthday Surprise
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Sparkle / Pre-Birthday Wish Action Bar -->
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+          <button
+            id="send-sparkle-btn"
+            type="button"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-terracotta hover:bg-burgundy text-cream-50 font-medium text-sm shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer border border-gold/30"
+          >
+            <span>✨</span>
+            <span>Send a Pre-Birthday Sparkle</span>
+          </button>
+
+          <span id="sparkle-counter-pill" class="text-xs text-burgundy/80 bg-cream-100/85 border border-gold/40 px-4 py-2 rounded-full">
+            <strong id="sparkle-count" class="text-terracotta font-semibold">16</strong> sparkles sent by Baka so far
+          </span>
+        </div>
+
+        <!-- Live Floating Whisper Box for Sparkle Button -->
+        <div id="sparkle-toast-area" class="min-h-[2.5rem] flex items-center justify-center lg:justify-start"></div>
+      </div>
+    </section>
+
+    <!-- Divider Ornament -->
+    <div class="flex items-center justify-center gap-4 text-gold" aria-hidden="true">
+      <div class="h-px w-20 sm:w-32 bg-gradient-to-r from-transparent via-gold/70 to-terracotta/50"></div>
+      <span class="font-serif italic text-xl text-terracotta">❧</span>
+      <div class="h-px w-20 sm:w-32 bg-gradient-to-l from-transparent via-gold/70 to-terracotta/50"></div>
+    </div>
+
+    <!-- Interactive Daily Envelopes / Locked Wishes Section -->
+    <section aria-labelledby="envelopes-heading" class="space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-2.5">
+        <p class="text-xs uppercase tracking-[0.25em] text-terracotta font-semibold">
+          Little Notes While We Wait
+        </p>
+        <h2 id="envelopes-heading" class="font-serif text-3xl sm:text-4xl text-burgundy">
+          Five Days of <span class="italic text-terracotta">Baka’s</span> Wishes
+        </h2>
+        <p class="text-sm text-burgundy/75">
+          One sealed envelope unlocks each day leading up to 16th December. Tap any unlocked card to break the wax seal.
+        </p>
+      </div>
+
+      <!-- Envelope Cards Grid -->
+      <div id="envelopes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
+        <!-- Populated dynamically via JavaScript based on current date -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimalist Editorial Footer -->
+  <footer class="relative z-10 mt-12 border-t border-gold/30 bg-cream-100/65 py-8 px-4 text-center">
+    <div class="max-w-3xl mx-auto space-y-2">
+      <p class="font-serif italic text-lg sm:text-xl text-burgundy">
+        “Always keep smiling, Gilari.”
+      </p>
+      <p class="text-xs uppercase tracking-[0.2em] text-terracotta/85">
+        Crafted with warmth by your Baka • Countdown to 16th December
+      </p>
+    </div>
+  </footer>
+
+  <!-- Wax-Sealed G&F Modal for Reading Opened Envelope / Grand Surprise -->
+  <div
+    id="wish-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-burgundy-deep/60 backdrop-blur-xs transition-opacity"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="bg-cream-50 border-2 border-gold/65 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative text-center space-y-5 transform transition-all">
+      <!-- Top G&F Wax Seal Badge -->
+      <div class="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-burgundy via-terracotta-dark to-burgundy-deep text-gold-light flex flex-col items-center justify-center shadow-md border-2 border-gold/75">
+        <span id="modal-icon" class="text-sm leading-none mb-0.5">💌</span>
+        <span class="font-serif italic text-xs tracking-wider font-semibold text-cream-100">G&amp;F</span>
+      </div>
+
+      <div class="space-y-1">
+        <p id="modal-date-label" class="text-xs uppercase tracking-[0.22em] text-terracotta font-semibold">
+          12th December
+        </p>
+        <h3 id="modal-title" class="font-serif text-2xl sm:text-3xl text-burgundy font-semibold">
+          3 Years of Friendship
+        </h3>
+      </div>
+
+      <div class="h-px w-20 mx-auto bg-gradient-to-r from-transparent via-gold to-transparent"></div>
+
+      <p id="modal-body" class="font-cormorant text-lg sm:text-xl text-burgundy/90 leading-relaxed italic">
+        “Message content goes here.”
+      </p>
+
+      <p id="modal-signoff" class="text-xs uppercase tracking-[0.18em] text-terracotta font-medium pt-1">
+        — Forever your Baka
+      </p>
+
+      <div class="pt-2">
+        <button
+          id="close-modal-btn"
+          type="button"
+          class="px-6 py-2.5 rounded-full bg-burgundy hover:bg-terracotta text-cream-50 text-xs uppercase tracking-widest font-medium transition-all cursor-pointer shadow-sm"
+        >
+          Close Note
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Gilari.day Countdown Logic & Interactive Features
+     * - Calculates target December 16th (midnight IST / local aware)
+     * - Automatically handles Dec 16 celebration state or rolls forward after Dec 16 ends
+     * - Unlocks daily envelopes progressively up to Dec 16
+     * - Renders celebratory warm gold & terracotta confetti + floating hearts
+     */
+    (function () {
+      // --- 1. Date & Target Resolution ---
+      function getTargetInfo() {
+        const now = new Date();
+        const currentYear = now.getFullYear();
+
+        // Check if today is December 16th in IST (UTC+5:30)
+        const istOffsetMs = 5.5 * 60 * 60 * 1000;
+        const istNow = new Date(now.getTime() + (now.getTimezoneOffset() * 60000) + istOffsetMs);
+
+        const isDec16Today = (istNow.getMonth() === 11 && istNow.getDate() === 16);
+
+        // Target Dec 16 00:00:00 IST of the current year
+        let targetYear = currentYear;
+        let targetDate = new Date(`${targetYear}-12-16T00:00:00+05:30`);
+
+        // If we are past Dec 16 (i.e. Dec 17 or later), target next year's Dec 16
+        const endOfDec16 = new Date(`${targetYear}-12-16T23:59:59+05:30`);
+        if (now > endOfDec16) {
+          targetYear = currentYear + 1;
+          targetDate = new Date(`${targetYear}-12-16T00:00:00+05:30`);
+        }
+
+        return {
+          now,
+          istNow,
+          targetYear,
+          targetDate,
+          isDec16Today
+        };
+      }
+
+      // --- 2. Countdown Clock Updater ---
+      const elDays = document.getElementById('cd-days');
+      const elHours = document.getElementById('cd-hours');
+      const elMinutes = document.getElementById('cd-minutes');
+      const elSeconds = document.getElementById('cd-seconds');
+      const elBadge = document.getElementById('target-date-badge');
+      const elKicker = document.getElementById('editorial-kicker');
+      const elCountdownGrid = document.getElementById('countdown-grid');
+      const elCelebrationBanner = document.getElementById('celebration-banner');
+
+      let lastSec = -1;
+      let celebrationTriggered = false;
+
+      function padZero(num) {
+        return String(Math.max(0, num)).padStart(2, '0');
+      }
+
+      function updateCountdown() {
+        const { now, targetYear, targetDate, isDec16Today } = getTargetInfo();
+
+        elBadge.textContent = `VOL. 01 — COUNTDOWN TO 16TH DEC ${targetYear}`;
+        elKicker.textContent = `Chapter ${targetYear} • The Anticipation`;
+
+        if (isDec16Today) {
+          elDays.textContent = '00';
+          elHours.textContent = '00';
+          elMinutes.textContent = '00';
+          elSeconds.textContent = '00';
+          elCountdownGrid.classList.add('opacity-60', 'scale-95', 'transition-all');
+          elCelebrationBanner.classList.remove('hidden');
+
+          if (!celebrationTriggered) {
+            celebrationTriggered = true;
+            launchCelebrationBurst(110);
+          }
+          return;
+        }
+
+        const diffMs = Math.max(0, targetDate.getTime() - now.getTime());
+        const totalSeconds = Math.floor(diffMs / 1000);
+        const days = Math.floor(totalSeconds / (3600 * 24));
+        const hours = Math.floor((totalSeconds % (3600 * 24)) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        elDays.textContent = padZero(days);
+        elHours.textContent = padZero(hours);
+        elMinutes.textContent = padZero(minutes);
+        elSeconds.textContent = padZero(seconds);
+
+        if (seconds !== lastSec) {
+          lastSec = seconds;
+          elSeconds.classList.remove('digit-tick');
+          void elSeconds.offsetWidth;
+          elSeconds.classList.add('digit-tick');
+        }
+      }
+
+      // --- 3. Daily Teaser Envelopes Data & Rendering ---
+      const dailyWishes = [
+        {
+          day: 12,
+          dateLabel: '12th December',
+          title: '3 Years of Friendship',
+          icon: '🌿',
+          preview: 'Where our story started...',
+          message:
+            'Three whole years of endless chaos, terrible jokes, late-night talks, and unmatched loyalty. Having you around turns ordinary days into core memories, Gilari.',
+          signoff: '— Your Baka, Day 1 of the Countdown'
+        },
+        {
+          day: 13,
+          dateLabel: '13th December',
+          title: 'To My Bestest Buddy MOTIIIII',
+          icon: '🧸',
+          preview: 'A reminder for my favorite human...',
+          message:
+            'No matter how busy life gets, you will always be my go-to partner in crime and my favorite person to tease. Thank you for always having my back, MOTIIIII!',
+          signoff: '— Always cheering for you, Baka'
+        },
+        {
+          day: 14,
+          dateLabel: '14th December',
+          title: 'Keep Smiling Always',
+          icon: '✨',
+          preview: 'Two sleeps left until magic...',
+          message:
+            'That bright, unfiltered smile of yours can fix the toughest days. Promise me you’ll never let anything dim your spark—you deserve every ounce of happiness coming your way.',
+          signoff: '— Counting down, Baka'
+        },
+        {
+          day: 15,
+          dateLabel: '15th December',
+          title: 'Eve of the Princess',
+          icon: '🕯️',
+          preview: 'Just hours before midnight...',
+          message:
+            'Tomorrow belongs completely to you, Shubhangi. Get ready for cake, wishes, and celebrating the wonderful person you’ve grown into since that cute childhood photo!',
+          signoff: '— Almost midnight! Baka'
+        },
+        {
+          day: 16,
+          dateLabel: '16th December',
+          title: '16th Dec Grand Surprise',
+          icon: '👑',
+          isGrand: true,
+          preview: 'Unlocks on Gilari’s Birthday!',
+          message:
+            'HAPPY BIRTHDAY SHUBHANGI (GILARI)! 🎉👑 Three years of friendship and counting—may this year bring you wild adventures, cozy moments, and dreams coming true. Here’s to you, my bestest buddy MOTIIIII!',
+          signoff: '— With all the love, your Baka ❤️'
+        }
+      ];
+
+      const envelopesGrid = document.getElementById('envelopes-grid');
+      const wishModal = document.getElementById('wish-modal');
+      const modalIcon = document.getElementById('modal-icon');
+      const modalDateLabel = document.getElementById('modal-date-label');
+      const modalTitle = document.getElementById('modal-title');
+      const modalBody = document.getElementById('modal-body');
+      const modalSignoff = document.getElementById('modal-signoff');
+      const closeModalBtn = document.getElementById('close-modal-btn');
+
+      function isDayUnlocked(wishDay) {
+        const { istNow, targetYear } = getTargetInfo();
+        const year = istNow.getFullYear();
+        if (targetYear > year) {
+          return false;
+        }
+        if (istNow.getMonth() === 11) {
+          return istNow.getDate() >= wishDay;
+        }
+        return false;
+      }
+
+      function openWishModal(wish) {
+        modalIcon.textContent = wish.icon;
+        modalDateLabel.textContent = wish.dateLabel;
+        modalTitle.textContent = wish.title;
+        modalBody.textContent = `“${wish.message}”`;
+        modalSignoff.textContent = wish.signoff;
+
+        wishModal.classList.remove('hidden');
+        wishModal.classList.add('flex');
+        launchCelebrationBurst(wish.isGrand ? 95 : 35);
+      }
+
+      function closeWishModal() {
+        wishModal.classList.add('hidden');
+        wishModal.classList.remove('flex');
+      }
+
+      closeModalBtn.addEventListener('click', closeWishModal);
+      wishModal.addEventListener('click', (e) => {
+        if (e.target === wishModal) closeWishModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !wishModal.classList.contains('hidden')) {
+          closeWishModal();
+        }
+      });
+
+      function renderEnvelopes() {
+        envelopesGrid.innerHTML = '';
+
+        dailyWishes.forEach((wish) => {
+          const unlocked = isDayUnlocked(wish.day);
+          const card = document.createElement('button');
+          card.type = 'button';
+
+          if (unlocked) {
+            card.className = `envelope-card text-left rounded-2xl p-5 border transition-all flex flex-col justify-between min-h-[185px] cursor-pointer relative overflow-hidden ${
+              wish.isGrand
+                ? 'bg-gradient-to-br from-burgundy via-burgundy-soft to-burgundy-deep text-cream-50 border-gold shadow-lg'
+                : 'bg-cream-50/95 text-burgundy border-gold/55 shadow-sm hover:border-terracotta'
+            }`;
+
+            card.innerHTML = `
+              <div class="flex items-center justify-between w-full">
+                <span class="text-[11px] uppercase tracking-[0.18em] font-semibold ${
+                  wish.isGrand ? 'text-gold-light' : 'text-terracotta'
+                }">
+                  ${wish.dateLabel}
+                </span>
+                <span class="w-8 h-8 rounded-full flex items-center justify-center text-base ${
+                  wish.isGrand ? 'bg-cream-100/15 text-gold-light border border-gold/40' : 'bg-cream-100 text-burgundy border border-gold/45'
+                }">
+                  ${wish.icon}
+                </span>
+              </div>
+
+              <div class="my-3 space-y-1">
+                <h3 class="font-serif text-lg font-semibold leading-snug ${
+                  wish.isGrand ? 'text-cream-50' : 'text-burgundy'
+                }">
+                  ${wish.title}
+                </h3>
+                <p class="text-xs leading-relaxed ${
+                  wish.isGrand ? 'text-cream-200' : 'text-burgundy/75'
+                }">
+                  ${wish.preview}
+                </p>
+              </div>
+
+              <div class="pt-2 border-t ${
+                wish.isGrand ? 'border-gold/30' : 'border-gold/35'
+              } flex items-center justify-between text-xs font-medium ${
+                wish.isGrand ? 'text-gold-light' : 'text-terracotta'
+              }">
+                <span>Tap to open note</span>
+                <span>→</span>
+              </div>
+            `;
+
+            card.addEventListener('click', () => openWishModal(wish));
+          } else {
+            card.className =
+              'envelope-card is-locked text-left rounded-2xl p-5 border border-gold/35 bg-cream-100/65 text-burgundy/60 flex flex-col justify-between min-h-[185px] cursor-not-allowed relative overflow-hidden';
+
+            card.innerHTML = `
+              <div class="flex items-center justify-between w-full">
+                <span class="text-[11px] uppercase tracking-[0.18em] font-semibold text-burgundy/55">
+                  ${wish.dateLabel}
+                </span>
+                <span class="w-8 h-8 rounded-full bg-cream-200/80 border border-gold/35 flex items-center justify-center text-sm" title="Locked until ${wish.dateLabel}">
+                  🔒
+                </span>
+              </div>
+
+              <div class="my-3 space-y-1">
+                <h3 class="font-serif text-lg font-semibold leading-snug text-burgundy/75">
+                  ${wish.title}
+                </h3>
+                <p class="text-xs leading-relaxed text-burgundy/60">
+                  Sealed with a G&amp;F wax stamp until ${wish.dateLabel}.
+                </p>
+              </div>
+
+              <div class="pt-2 border-t border-gold/25 flex items-center justify-between text-[11px] uppercase tracking-wider text-terracotta/70 font-medium">
+                <span>Locked Wish</span>
+                <span>✦</span>
+              </div>
+            `;
+
+            card.addEventListener('click', () => {
+              showWhisperToast(`Patience, Gilari! Unlocks on ${wish.dateLabel} 🕯️`);
+            });
+          }
+
+          envelopesGrid.appendChild(card);
+        });
+      }
+
+      const unlockSurpriseBtn = document.getElementById('unlock-surprise-btn');
+      if (unlockSurpriseBtn) {
+        unlockSurpriseBtn.addEventListener('click', () => {
+          const grandWish = dailyWishes[dailyWishes.length - 1];
+          openWishModal(grandWish);
+        });
+      }
+
+      // --- 4. Interactive "Send a Pre-Birthday Sparkle" Button ---
+      const sendSparkleBtn = document.getElementById('send-sparkle-btn');
+      const sparkleCountEl = document.getElementById('sparkle-count');
+      const toastArea = document.getElementById('sparkle-toast-area');
+
+      const cuteWhispers = [
+        'Baka is counting every second! ⏳✨',
+        'Almost time for cake, Motiiiii! 🎂💛',
+        'Princess day loading... 99% 👑',
+        '3 years of friendship & counting! 🌿❤️',
+        'Keep that million-dollar smile ready, Gilari! ✨',
+        '16th December is going to be pure magic! 🕯️'
+      ];
+
+      let sparkleCount = 16;
+      let whisperIndex = 0;
+
+      function showWhisperToast(customText) {
+        const text = customText || cuteWhispers[whisperIndex % cuteWhispers.length];
+        if (!customText) whisperIndex++;
+
+        toastArea.innerHTML = '';
+        const pill = document.createElement('div');
+        pill.className =
+          'toast-rise inline-flex items-center gap-2 px-4 py-2 rounded-full bg-burgundy text-cream-50 text-xs sm:text-sm font-serif italic shadow-md border border-gold/50';
+        pill.textContent = text;
+        toastArea.appendChild(pill);
+      }
+
+      sendSparkleBtn.addEventListener('click', () => {
+        sparkleCount++;
+        sparkleCountEl.textContent = sparkleCount;
+        showWhisperToast();
+        launchCelebrationBurst(32);
+      });
+
+      // --- 5. Warm Gold, Terracotta & Burgundy Confetti + Floating Hearts ---
+      const canvas = document.getElementById('celebration-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let animationFrameId = null;
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      const palette = ['#D4A359', '#E8C587', '#C85A32', '#DF8B70', '#4A1C24', '#F4ECE1'];
+
+      function launchCelebrationBurst(count = 40) {
+        const originX = window.innerWidth * 0.5;
+        const originY = window.innerHeight * 0.42;
+
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2.5 + Math.random() * 6.5;
+          const isHeart = Math.random() < 0.4;
+
+          particles.push({
+            x: originX + (Math.random() - 0.5) * 140,
+            y: originY + (Math.random() - 0.5) * 80,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.5,
+            size: isHeart ? 9 + Math.random() * 6 : 5 + Math.random() * 5,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            rotation: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.14,
+            gravity: 0.12 + Math.random() * 0.06,
+            alpha: 1,
+            decay: 0.011 + Math.random() * 0.008,
+            isHeart
+          });
+        }
+
+        if (!animationFrameId) {
+          animateParticles();
+        }
+      }
+
+      function drawHeart(ctx, x, y, size, color, rotation, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        const topCurveHeight = size * 0.3;
+        ctx.moveTo(0, topCurveHeight);
+        ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+        ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.3, 0, size);
+        ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.3, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+        ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= 0.985;
+          p.rotation += p.vRot;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          if (p.isHeart) {
+            drawHeart(ctx, p.x, p.y, p.size, p.color, p.rotation, p.alpha);
+          } else {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rotation);
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.6);
+            ctx.restore();
+          }
+        }
+
+        if (particles.length > 0) {
+          animationFrameId = requestAnimationFrame(animateParticles);
+        } else {
+          animationFrameId = null;
+        }
+      }
+
+      // --- Initialize on Load ---
+      window.addEventListener('load', () => {
+        updateCountdown();
+        renderEnvelopes();
+        setInterval(updateCountdown, 1000);
+      });
+    })();
+  </script>
+</body>
+</html>
